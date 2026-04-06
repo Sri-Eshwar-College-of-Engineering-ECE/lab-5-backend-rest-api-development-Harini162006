@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Management</title>
+</head>
+
+<body>
+
+<h1>User Management Portal</h1>
+
+<h3>Add User</h3>
+<input type="text" id="name" placeholder="Enter Name">
+<input type="email" id="email" placeholder="Enter Email">
+<button onclick="addUser()">Add</button>
+
+<h3>All Users</h3>
+<ul id="userList"></ul>
+
+<script>
+
+function addUser() {
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+
+    fetch("/users", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email })
+    })
+    .then(() => loadUsers());
+}
+
+function loadUsers() {
+
+    fetch("/users")
+    .then(res => res.json())
+    .then(data => {
+
+        const list = document.getElementById("userList");
+        list.innerHTML = "";
+
+        data.forEach(user => {
+            const li = document.createElement("li");
+            li.innerText = user.name + " - " + user.email;
+            list.appendChild(li);
+        });
+
+    });
+}
+
+window.onload = loadUsers;
+
+</script>
+
+</body>
+</html>
